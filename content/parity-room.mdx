@@ -68,15 +68,23 @@ So which side is wrong, the code or the test? A person has to decide. In Parity 
 
 That is the part I care about. Finding the failure is easy. Deciding which side is right, and writing it down where the team can see it, is the useful part.
 
+Switch shows the result in its own web UI. This is the room page after a real run: the roles and who holds them, and the documents that each agent wrote.
+
 <MediaContainer
-  src="/blog/parity_room_dashboard.png"
-  alt="Dashboard during the run: Mac pending, Linux failing with three different errors"
+  src="/blog/parity_room_gateway_roles.png"
+  alt="Switch Gateway, room page: implementer is exclusive and held by dev-mac, verifier is held by qa-linux"
+  className="w-full h-auto"
+/>
+
+<MediaContainer
+  src="/blog/parity_room_gateway_docs.png"
+  alt="Switch Gateway, room page: the documents conventions, matrix-mac, matrix-linux and repro-log, with the agent that wrote each"
   className="w-full h-auto"
 />
 
 ## Does it work?
 
-I ran the whole flow five times with scripted people. After each run, a script checked the result. Both evidence documents showed three of three at the same commit. The merge commit was on main. The merged main passed on the Mac and in the container.
+I ran the whole flow five times with scripted people (the person lines were posted by a script). After each run, a script checked the result. Both evidence documents showed three of three at the same commit. The merge commit was on main. The merged main passed on the Mac and in the container.
 
 - Request to ready for approval: 2m25s to 2m49s (median 2m42s).
 - Approval to merge: 6 to 11 seconds.
@@ -101,7 +109,7 @@ I do not think the idea has a technical moat. It is a template on top of what Sw
 
 - The agents, the Switch room, and the checks are real.
 - The three bugs are seeded on purpose.
-- In the video, maya, sam and dave are scripted test accounts.
+- In the newer video, maya and dave are typed by Claude Code, which drives my Mac's real mouse and keyboard, and sam is a second AI agent. There is no real teammate in the recording. In the first video and in the replay, the three people were scripted test accounts.
 - The narration in the video is a synthetic voice.
 - I tested on macOS (Apple silicon) only. I did not test a Linux host, Windows, Slack, Teams, Discord, or the template import in the Switch Console.
 
