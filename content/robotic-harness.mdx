@@ -1,0 +1,147 @@
+---
+title: "The Harness Is the Product: Why Robotics Needs More Than a Better Model"
+publishedAt: "2026-12-01"
+updatedAt: "2026-12-01"
+summary: "A frontier model controlling a robot step by step fell to 15–20% success under a real deadline. Splitting the work between a slow planner and fast learned skills held 65%. That gap is why we are building a harness for robotics."
+image: "/blog/robotic_harness_architecture.png"
+---
+
+Robots that work in real factories will run on a harness. A slow general model decides what to do, fast learned skills decide how, and a layer of state, checks and recovery keeps the whole thing reliable. That is what we are building, and this post explains why.
+
+## The gap that made us build a harness
+
+At CoRL 2026, Hang Zhao's group connected a frontier model to a simulated kitchen robot and called it at every step. Each call took about 18 seconds, and the robot stood still 97% of the time. Under a real 50-second deadline, success fell to 15–20%.
+
+Then they split the work. The model chose what to do, and fast learned skills handled how. Under the same deadline, success held at 65%.
+
+That gap is the case for a harness. It is the difference between a model that understands the task and a system that finishes it on time. General models keep getting better at understanding. Finishing on time, safely, every shift, is an engineering problem, and it is the one we work on.
+
+## What coding taught us, and where robots differ
+
+Coding agents became useful once general models were wrapped in a harness. That harness had tools, tests, context management and retries. The model proposed and the harness checked. A bad edit cost a few seconds and a re-run.
+
+The lesson carries over to robots: reliability comes from the system, not the model alone. But four things change once the output is motion instead of text.
+
+- **The world does not wait.** A coding agent can think for a minute; the file stays put. A robot's scene keeps moving while the model thinks, and a part on a conveyor is gone in seconds.
+- **Mistakes are physical.** A wrong edit is reverted with git. A dropped part, a crushed fixture or a collision with a person cannot be undone.
+- **Checking is harder.** Code has unit tests that return pass or fail. "Is the peg seated?" needs sensing, and often force or touch that cameras miss.
+- **Precision lives below language.** "Insert the connector" is easy to say. Doing it takes sub-millimetre, contact-rich control at hundreds of hertz.
+
+So a robotics harness has to do everything a coding harness does, and also run on a real-time clock, guard against actions that cannot be reversed, and call skills a language model cannot perform itself.
+
+## What happens when a frontier model drives the robot directly
+
+Frontier models can already move real arms, and they are improving fast. But on their own they are too slow and too imprecise for production work. Four results from this autumn show both sides.
+
+| Source | Setup | Result |
+| --- | --- | --- |
+| [The Bitter Lesson Comes to Robotics](https://arxiv.org/abs/2610.25287) (Oct 2026) | 9 frontier models, 6 manipulation tasks, real hardware | Benchmark performance doubled about every 54 days from July to October. Models are not yet precise or efficient enough to finish within a practical action budget. |
+| [Robocurve: GPT-6 Astra](https://openai.robocurve.org/gpt-6-astra/) | Bimanual arms, 20 trials per task | Block into bowl: 19 of 20. Puzzle piece into groove: 2 of 20. Runs took 2.5 to 3.4 minutes each. |
+| [Hang Zhao, CoRL 2026 keynote](https://shivaram.net/notes/corl26/day-1/) | Simulated kitchen robot, model called at every step | About 18 seconds per call; the robot stood still 97% of the time. Above 60% success with the clock paused, 15 to 20% under a 50-second deadline. |
+| [Boston Dynamics, CoRL 2026](https://shivaram.net/notes/corl26/day-2/) | Atlas run by a cloud job harness | No frontier VLM was reliable without fine-tuning. The harness on a fine-tuned Gemini model completed 98.6% of tasks. |
+
+The pattern is consistent. Frontier models understand the task and plan well. They fail on two things a factory cares about most: speed in real time, and precision at the point of contact.
+
+The trend matters too. A 54-day doubling time means today's limits will not last. A harness built well now should get better each time the model underneath it improves, not need rebuilding.
+
+## The architecture that works: planner, skills, control
+
+The setups that hold up under a real deadline all split the work into three speeds. Grid Robotics' [agentic robotics paper](https://arxiv.org/abs/2611.18359) names the same layers: System 2 for decisions, System 1 for callable skills, System 0 for real-time body control.
+
+![Robotics harness architecture: a planner, skills and real-time control inside a safety envelope, with harness services connected to every layer](/blog/robotic_harness_architecture.png)
+
+The planner never touches the motors directly. Skills and the controller act on their own clocks, the safety envelope sits beneath everything the models produce, and the harness services wrap every layer with state, checks and recovery.
+
+Boston Dynamics runs Atlas this way, with job descriptions written as text prompts to a cloud harness. Google's Gemini Argon demos do too: its "zero-shot" control relies on a prompt with coordinates, action primitives and a turn-by-turn workflow, plus predefined skills. Strip the harness away and the demos stop working.
+
+## Why the skills underneath still have to be learned
+
+A harness does not replace robot learning. It decides which learned skill to call and checks the result. The skills themselves still come from robot data, real-world RL and simulation, and the evidence for each is stronger than the "VLAs are obsolete" view suggests.
+
+This is where the field's current debate sits. One view holds that frontier models will make robot-specific models obsolete, the way general models overtook specialised code models ([Mirani](https://x.com/rahim_mirani/status/2126800287872774650)). Another holds that robot policies will be trained like LLMs instead, with RL in simulators that coding agents build and improve ([Vedder](https://vedder.io/misc/end_of_robot_learning.html)). The evidence suggests both kinds of learning matter, and that neither removes the need for a harness.
+
+**Real-world RL works on top of a pretrained policy.**
+
+- [π\*0.6](https://www.pi.website/blog/pistar06) from Physical Intelligence uses demonstrations, then human corrections, then autonomous RL. Throughput more than doubled on its hardest tasks, including assembling 59 chocolate boxes in a real factory.
+- [RL Token](https://arxiv.org/abs/2604.23073) adds a small actor-critic head to a VLA. A few hours of real practice made the hardest step of tasks like Ethernet insertion up to 3x faster.
+- [RL-100](https://lei-kun.github.io/RL-100/) reports 100% success across seven real tasks, including towel folding and pouring.
+
+**Simulation helps manipulation when it is grounded in the real scene.**
+
+- [RialTo](https://www.roboticsproceedings.org/rss20/p015.html) builds a digital twin from a quick scan and fine-tunes with RL there, raising robustness by over 67%.
+- [Sim-and-real co-training](https://www.roboticsproceedings.org/rss21/p109.html) improved real-world performance by 38% on average.
+- [Gemini 4 Argon](https://developers.googleblog.com/gemini-4-argon-for-robotics/) builds MuJoCo scenes from robot camera feeds and tunes contact until they match recorded data. This is Vedder's "coding agents improve the simulator" bet, already being tried.
+
+**Learned world models are not yet a physics engine.** Vedder points out that companies using "causal" for video models mean causal in time, not cause and effect. [DreamZero](https://dreamzero0.github.io/), for example, reports no tests of physical consistency. Video models are useful for generalizing, but we would not trust one alone to judge whether a grasp will hold.
+
+**Cameras miss touch.** [Rodney Brooks](https://rodneybrooks.com/why-todays-humanoids-wont-learn-dexterity/) notes that human fingertips carry about 1,000 touch receptors each, and numbing them made a person take four times as long to light a match. Most robot data has none of this.
+
+For a harness builder, the conclusion is simple. Treat learned skills as parts you swap and upgrade. Do not build the company on any one of them.
+
+## What goes into a robotics harness
+
+A coding harness has a few parts: tools, tests, context and retries. A robotics harness needs at least nine. Each one stays useful whichever model wins, which is why we think the harness is the part worth building.
+
+| Component | What it does | Why it matters |
+| --- | --- | --- |
+| World state and context | Keeps a live record of objects, poses, task progress and history, and gives the planner only what it needs. | Planners repeat steps when they lose track of progress. Physical Intelligence's [MEM](https://www.pi.website/research/memory) keeps short-term video and long-term text notes for this reason. |
+| Skill registry | A library of callable skills (VLA policies, motion planners, grasp detectors, scripted routines), each with stated preconditions, expected effects and typical run time. | Lets the planner pick a skill, and lets you upgrade one without touching the rest. |
+| Pre-step checks | Before each action, confirm its preconditions hold: the part is present, the gripper is empty, the path is clear. | Catches a failure before it happens rather than after. |
+| Outcome verification | After each action, check that it did what was intended, using vision, force, or a second model. | A model reporting "done" is not evidence. Tests are what made coding agents reliable. |
+| Recovery | Known fallbacks for known failures: retry, regrasp, back off, re-plan, or ask a person. | Recovery is what turns 90% into 99%. Walden stops and asks for help rather than guessing ([Tedrake, CoRL 2026](https://shivaram.net/notes/corl26/day-2/)). |
+| Safety envelope | Hard limits on force, speed, workspace and keep-out zones, enforced below the planner. | No model, however capable, gets to override these. |
+| Real-time control loop | Joint control, balance and trajectory tracking that run on their own clock. | The robot stays stable and can stop safely while the planner is still thinking. |
+| Customer-cell simulation | A twin of each customer's workcell, built from scans or video. | Test a new skill or a model upgrade before it touches the real line. |
+| Correction log and evaluation | Record every human takeover, failure and fix, and replay them as regression tests. | Vedder calls this the [novelty pump](https://vedder.io/misc/novelty_pump.html): only corrections and new tasks keep improving a deployed robot. |
+
+## What we are betting on, and what we are not
+
+Six principles guide how we build.
+
+1. **Model-agnostic at the top.** The planner slot takes any frontier model, and we plan to fine-tune whichever one sits there. Boston Dynamics found it had to.
+2. **Slow thinking never blocks fast acting.** The planner sets goals; skills and controllers keep the robot moving or stopped safely on their own clock.
+3. **Every step is checked.** Preconditions before, verification after. Nothing counts as done because a model said so.
+4. **Safety sits below intelligence.** Limits on force, speed and workspace are enforced in the layer the model cannot reach.
+5. **Every correction is data.** Each takeover becomes a regression test, a training example or a new recovery rule.
+6. **Simulate the customer's cell first.** New skills and model upgrades run in a twin of the real cell before they reach the real line.
+
+Two things we are deliberately not doing:
+
+- **Betting the company on one robot model.** VLAs, world action models and frontier planners are all improving fast, and the leader changes every few months. We want to gain each time any of them improves.
+- **Claiming a wrapped frontier model is enough for a factory.** An 18-second planner and a 10% insertion rate are not production numbers. A harness that hides that is selling a demo.
+
+## Open questions
+
+We do not have every answer. These are the questions we are working on.
+
+- **Where does the line between planner and skill settle?** As planners speed up, they may take over more of the "how." At a 54-day doubling time, the split we draw today will move.
+- **Can verification be learned as reliably as it can be engineered?** A second model checking the first is cheap, but it shares the same blind spots.
+- **How much of a customer's cell can be simulated from video?** Real-to-sim is improving fast, but contact and deformable objects are still where sim and reality disagree.
+- **Will deployment data keep improving the robot?** Vedder argues it saturates once the robot is good. Tedrake argues on-the-job data is where the value is moving. Our correction log is our way of finding out.
+- **How do we get touch into the loop?** If Brooks is right, the next jump in dexterity needs sensors that today's data does not record.
+
+## The harness outlasts the model
+
+The models will keep changing. This year's best planner will be replaced, and so will this year's best VLA. What carries forward is the system around them: the state it tracks, the checks it runs, the recovery it knows, the limits it enforces, and the record of every correction.
+
+That is the bet. Not a better model, but the system that makes any good model safe and reliable on a real factory floor.
+
+---
+
+## References
+
+- Abdul Rahim Mirani, [post on frontier models controlling robots](https://x.com/rahim_mirani/status/2126800287872774650), X
+- Kyle Vedder, [The End of Robot Learning and The Last Research Agenda](https://vedder.io/misc/end_of_robot_learning.html)
+- Kyle Vedder, [Cargo Cults, Data Flywheels, and Novelty Pumps](https://vedder.io/misc/novelty_pump.html)
+- Leet et al., [The Bitter Lesson Comes to Robotics](https://arxiv.org/abs/2610.25287), arXiv, Oct 2026
+- Robocurve, [GPT-6 Astra on robotic manipulation](https://openai.robocurve.org/gpt-6-astra/)
+- Shivaram Kumar Jagannathan, CoRL 2026 notes: [Day 1](https://shivaram.net/notes/corl26/day-1/), [Day 2](https://shivaram.net/notes/corl26/day-2/), [Day 3](https://shivaram.net/notes/corl26/day-3/)
+- Grid Robotics, [Envisioning Agentic Robotics](https://arxiv.org/abs/2611.18359), arXiv, Nov 2026, and [Turing Post's summary](https://www.turingpost.com/p/embodied-harness-what-does-it-take-to-build-a-robot-agent)
+- Google, [Gemini 4 Argon for Robotics](https://developers.googleblog.com/gemini-4-argon-for-robotics/)
+- Physical Intelligence, [π\*0.6](https://www.pi.website/blog/pistar06) and [VLAs with Long and Short-Term Memory](https://www.pi.website/research/memory)
+- [RL Token](https://arxiv.org/abs/2604.23073), arXiv, 2026
+- Lei et al., [RL-100](https://lei-kun.github.io/RL-100/)
+- Torne et al., [RialTo: Real-to-Sim-to-Real](https://www.roboticsproceedings.org/rss20/p015.html), RSS 2024
+- [Sim-and-Real Co-Training](https://www.roboticsproceedings.org/rss21/p109.html), RSS 2025
+- NVIDIA, [DreamZero](https://dreamzero0.github.io/)
+- Rodney Brooks, [Why Today's Humanoids Won't Learn Dexterity](https://rodneybrooks.com/why-todays-humanoids-wont-learn-dexterity/)
