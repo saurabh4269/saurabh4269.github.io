@@ -1,7 +1,7 @@
 ---
 title: "The Harness Is the Product: Why Robotics Needs More Than a Better Model"
 publishedAt: "2026-11-28"
-updatedAt: "2026-11-28"
+updatedAt: "2026-12-06"
 summary: "A frontier model controlling a robot step by step fell to 15–20% success under a real deadline. Splitting the work between a slow planner and fast learned skills held 65%. That gap is why we are building a harness for robotics."
 image: "/blog/robotic_harness_architecture.png"
 ---
@@ -106,6 +106,21 @@ A coding harness has a few parts: tools, tests, context and retries. A robotics 
 | Customer-cell simulation | A twin of each customer's workcell, built from scans or video. | Test a new skill or a model upgrade before it touches the real line. |
 | Correction log and evaluation | Record every human takeover, failure and fix, and replay them as regression tests. | Vedder calls this the [novelty pump](https://vedder.io/misc/novelty_pump.html): only corrections and new tasks keep improving a deployed robot. |
 
+## Heisenbug: the harness we are building
+
+[Heisenbug](https://github.com/saurabh4269/robotics-harness) is our harness: a model-agnostic software layer between any robot model and any robot. It is named for the bug that changes when you look at it. Here we look on purpose: success is what the cameras and joints show, not what the model reports.
+
+It covers the components above:
+
+- **Routing.** Picks a model for each step from its health, whether it can meet the latency budget, and success rates learned from verified outcomes, with fallbacks and escalation.
+- **Safety gate.** 26 rules, including joint limits, sudden jumps, collisions, keep-out zones, stale data and servo health, with a tamper-evident log of every veto. It is not a rated safety function: people are protected by hardware e-stops and, in a factory, a safety PLC.
+- **Verification by observation.** Task predicates checked with vision and joint sensing, plus a VLM judge.
+- **Recovery and takeover.** Retry, fall back, re-plan, ask the operator or abort. An operator can take over from a web console at any time.
+- **Recording and the data flywheel.** Every episode and correction is recorded and exported as LeRobot datasets for retraining.
+- **A promotion ladder.** New models move from a simulation suite to a world-model screen, then shadow mode on the real cell, then a canary, then the fleet.
+
+Stage 0, the whole loop running in a MuJoCo simulation of an SO-101 arm, is done: about 61,000 lines of code, 2,100 tests and 13 measured demos. A real SO-101 on a bench is next, then a factory pilot. The early results already show why the gate matters. Four open VLA checkpoints (SmolVLA and π0.5) ran through the harness in simulation, and the gate vetoed every action chunk because they commanded motion faster than the arm's speed policy allows.
+
 ## What we are betting on, and what we are not
 
 Six principles guide how we build.
@@ -142,6 +157,7 @@ That is the bet. Not a better model, but the system that makes any good model sa
 
 ## References
 
+- [Heisenbug (robotics-harness)](https://github.com/saurabh4269/robotics-harness), GitHub
 - Abdul Rahim Mirani, [post on frontier models controlling robots](https://x.com/rahim_mirani/status/2126800287872774650), X
 - Kyle Vedder, [The End of Robot Learning and The Last Research Agenda](https://vedder.io/misc/end_of_robot_learning.html)
 - Kyle Vedder, [Cargo Cults, Data Flywheels, and Novelty Pumps](https://vedder.io/misc/novelty_pump.html)
