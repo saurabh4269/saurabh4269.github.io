@@ -4,7 +4,7 @@ Personal portfolio website built with Next.js, shadcn/ui, and Magic UI.
 
 ## About
 
-Hi, I'm **Saurabh Gupta** — Co-Founder @Heisenbug building agentic compliance solutions. I'm obsessed with systems that work in the real world. At IIT Bombay I have worked on UAVs, cryptography, robots, and now a startup.
+Hi, I'm **Saurabh Gupta** — Co-Founder @Heisenbug, building the harness that gets robot foundation models working on real robots. I'm obsessed with systems that work in the real world. At IIT Bombay I have worked on UAVs, cryptography, robots, and now a startup.
 
 ## Features
 

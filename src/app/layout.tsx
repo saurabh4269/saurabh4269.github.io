@@ -62,7 +62,8 @@ const personJsonLd = JSON.stringify({
     "TypeScript",
     "Next.js",
     "Robotics",
-    "DPDP Compliance",
+    "Robot Learning",
+    "Physical AI",
   ],
 }).replace(/</g, "\\u003c");
 
@@ -77,7 +78,8 @@ export const metadata: Metadata = {
     "Saurabh Gupta",
     "Saurabh Gupta IIT Bombay",
     "Heisenbug",
-    "DPDP compliance startup",
+    "robotics harness",
+    "physical AI startup",
     "agentic AI",
     "privacy engineering",
     "post-quantum cryptography",

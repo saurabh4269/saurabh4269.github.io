@@ -101,9 +101,9 @@ export const resume: ResumeData = {
     name: "Saurabh Gupta",
     initials: "SG",
     description:
-      "Co-Founder @Heisenbug | Building agentic compliance solutions | Obsessed with systems that work in the real world",
+      "Co-Founder @Heisenbug | Building the harness that gets robot foundation models working on real robots | Obsessed with systems that work in the real world",
     summary:
-      "I grew up wanting to build things but never had the parts. So I learned to improvise. At [IIT Bombay](/#education) I have done UAVs, cryptography, robots, and now a startup. Everything I have worked on connects back to the same obsession: building systems that work in the real world, under real constraints. [Heisenbug](https://www.heisenbug.ai/) is the most important thing I am building right now - an agentic compliance platform tackling India's DPDP Act. What I ultimately want is to push human civilisation up the [Kardashev scale](https://en.wikipedia.org/wiki/Kardashev_scale) by contributing to interplanetary travel, and I believe robotic general intelligence is the way.",
+      "I grew up wanting to build things but never had the parts. So I learned to improvise. At [IIT Bombay](/#education) I have done UAVs, cryptography, robots, and now a startup. Everything I have worked on connects back to the same obsession: building systems that work in the real world, under real constraints. [Heisenbug](https://www.heisenbug.ai/) is the most important thing I am building right now: a harness that sits between robot foundation models and real robots, so a factory can set up a cell once and run, check and switch models on it without rebuilding everything. What I ultimately want is to push human civilisation up the [Kardashev scale](https://en.wikipedia.org/wiki/Kardashev_scale) by contributing to interplanetary travel, and I believe robotic general intelligence is the way.",
     avatar: "/me.png",
     location: "Mumbai, Maharashtra, India",
     locationUrl: "https://www.google.com/maps/place/Mumbai",
@@ -178,7 +178,7 @@ export const resume: ResumeData = {
       start: "Dec 2025",
       end: "Present",
       description:
-        "Heisenbug is a technology company building agentic compliance and security-first systems for a world where data, regulation, and digital workflows are rapidly colliding.Our mission is to help organizations navigate the growing complexity of data privacy, governance, and compliance through trustworthy, continuously adaptive infrastructure. \n\nOur first product, Goodman, is an agentic privacy-operations platform that monitors, enforces, and responds to data-protection obligations across an organization's entire data stack.",
+        "Heisenbug builds the harness between robot foundation models and real robots. VLMs plan the task, VLAs execute it, and world models help train and screen policies before they touch hardware. Heisenbug checks every action against safety and process limits before it runs, verifies the result from the cell's cameras and force data, recovers from failures by retrying, switching models or handing over to a teleoperator, and logs every run. A plant sets up a cell once and can move to newer models without redoing the integration.\n\nThe harness runs end to end in simulation and on SO-101 arms, and a YC-backed robotics startup is working with us as our first design partner. Before robotics, we built Goodman, an agentic privacy-operations platform for India's DPDP Act.",
     },
     {
       company: "Nokia",
@@ -244,10 +244,10 @@ export const resume: ResumeData = {
     {
       title: "Goodman - Agentic Privacy Operations Platform",
       href: "https://www.heisenbug.ai/",
-      dates: "December 2025 - Present",
-      active: true,
+      dates: "December 2025 - November 2026",
+      active: false,
       description:
-        "Heisenbug's flagship product. An agentic privacy operations platform that continuously monitors, enforces, and responds to data protection obligations across an organization's entire data infrastructure — built ground-up for India's DPDP Act with agentic AI at the core.",
+        "Heisenbug's first product, before we moved to robotics. An agentic privacy operations platform that continuously monitors, enforces, and responds to data protection obligations across an organization's entire data infrastructure — built ground-up for India's DPDP Act with agentic AI at the core.",
       technologies: [
         "Python",
         "FastAPI",
