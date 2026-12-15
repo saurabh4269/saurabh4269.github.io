@@ -101,7 +101,7 @@ export const resume: ResumeData = {
     name: "Saurabh Gupta",
     initials: "SG",
     description:
-      "Co-Founder @Heisenbug | Building the harness that gets robot foundation models working on real robots | Obsessed with systems that work in the real world",
+      "Co-Founder @Heisenbug | Building in Physical AI | Obsessed with systems that work in the real world",
     summary:
       "I grew up wanting to build things but never had the parts. So I learned to improvise. At [IIT Bombay](/#education) I have done UAVs, cryptography, robots, and now a startup. Everything I have worked on connects back to the same obsession: building systems that work in the real world, under real constraints. [Heisenbug](https://www.heisenbug.ai/) is the most important thing I am building right now: a harness that sits between robot foundation models and real robots, so a factory can set up a cell once and run, check and switch models on it without rebuilding everything. What I ultimately want is to push human civilisation up the [Kardashev scale](https://en.wikipedia.org/wiki/Kardashev_scale) by contributing to interplanetary travel, and I believe robotic general intelligence is the way.",
     avatar: "/me.png",
